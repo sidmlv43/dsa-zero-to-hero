@@ -1,9 +1,14 @@
 package com.dsa.medium;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class StringProblems {
 
     public static void main(String[] args) {
         String p = "(()())()";
+
+        System.out.println("    -54".trim());
 
         String s = removeOuterMostParenthesis(p);
 
@@ -12,11 +17,18 @@ public class StringProblems {
         System.out.println(maxDepth(s));
 
         System.out.println(maxDepth("(3 + (3 * (34 / 7) - 1))"));
+        System.out.println("----");
 
-        System.out.println(stringToInt(" -130"));
+        System.out.println(stringToInt("91283472332"));
 
         System.out.println(romanToInt("XLII"));
 
+//        printAllSubstring("babad");
+        System.out.println(longestPalindromeSubsequence("babad"));
+        System.out.println(longestNonRepeatingSubsequence("aaabbcddd"));
+        System.out.println(longestHomogenousSubsequence("aaabbcddd"));
+
+        System.out.println(longestPalindromeSubsequenceOptimized("babad"));
     }
 
 
@@ -109,26 +121,172 @@ public class StringProblems {
         };
     }
 
+
     public static int stringToInt(String s) {
         int n = s.length();
 
+        int i = 0;
         int total = 0;
-        boolean isNegative = false;
-        for(char ch: s.toCharArray()) {
-            if (ch == ' ') {
-                continue;
-            }
-           else if (ch == '-') {
-               isNegative = true;
-           }
+        // skip all the white space in starting
+        while (s.charAt(i) == ' ') {
+            i++;
+        }
 
-           else {
-               total = total * 10 + (ch - '0');
-           }
+        boolean isNegative = false;
+
+        if (i < n && (s.charAt(i) == '-' || s.charAt(i) == '+')) {
+            isNegative = (s.charAt(i++) == '-');
+        }
+
+        while (i < n && isNum(s.charAt(i))) {
+            int digit = s.charAt(i) - '0';
+            if (total > (Integer.MAX_VALUE - digit) / 10) {
+                return isNegative ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+            }
+            total = total * 10 + digit;
+            i++;
         }
 
         return isNegative ? -1 * total : total;
     }
 
+    private static boolean isNum(char ch) {
+        return ch >= '0' && ch <= '9';
+    }
+
+
+
+    public static void printAllSubstring(String s) {
+        int n = s.length();
+
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                System.out.println(s.substring(i, j));
+            }
+            System.out.println();
+        }
+    }
+
+
+    public static String longestPalindromeSubsequence(String s) {
+        int n = s.length();
+        String ans = "";
+        int longestLen = 0;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                String substring = s.substring(i, j + 1);
+                if (isPalindrome(substring) && substring.length() > longestLen) {
+                    ans = substring;
+                    longestLen = substring.length();
+                }
+            }
+        }
+
+        return ans;
+
+    }
+
+    private static boolean isPalindrome(String s) {
+        int n = s.length();
+
+        int low = 0, high = n - 1;
+
+        while (low < high) {
+            if (s.charAt(low) != s.charAt(high)) {
+                return false;
+            }
+            low++;
+            high--;
+        }
+
+        return true;
+    }
+
+
+
+    public static String longestNonRepeatingSubsequence(String s) {
+        int n = s.length();
+        Map<Character, Integer> charIndex = new HashMap<>();
+        int left = 0, maxLength = 0, bestStart = 0;
+
+        for (int right = 0; right < n; right++) {
+            char currentChar = s.charAt(right);
+
+
+            if (charIndex.containsKey(currentChar) && charIndex.get(currentChar) >= left) {
+                left = charIndex.get(currentChar) + 1;
+            }
+
+            charIndex.put(currentChar, right);
+
+            if (right - left + 1 > maxLength) {
+                maxLength = right - left + 1;
+                bestStart = left;
+            }
+
+        }
+        return s.substring(bestStart, bestStart + maxLength);
+
+    }
+
+    public static String longestHomogenousSubsequence(String s) {
+        if (s == null || s.isEmpty()) return "";
+        int n = s.length();
+        int maxLength = 1;
+        int currentLength = 1;
+        int bestStart = 0;
+
+        for (int i = 1; i < n; i++) {
+            if (s.charAt(i) == s.charAt(i - 1)) {
+                currentLength++;
+            }
+            else {
+                currentLength = 1;
+            }
+
+            if (currentLength > maxLength) {
+                bestStart = i - currentLength + 1;
+                maxLength = currentLength;
+            }
+        }
+
+        return s.substring(bestStart, bestStart + maxLength);
+    }
+
+
+    public static String longestPalindromeSubsequenceOptimized(String s) {
+        int n = s.length();
+        String res = "";
+        int resLen = 0;
+
+        for (int i = 0; i < n; i++) {
+            int left = i, right = i;
+
+            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {
+            if (right - left + 1 > resLen) {
+                    res = s.substring(left, right + 1);
+                    resLen = right - left + 1;
+                }
+                left--;
+                right++;
+            }
+
+            left = i; right = i + 1;
+
+            while (left >= 0 && right < n && s.charAt(left) == s.charAt(right)) {
+
+                if (right - left + 1 > resLen) {
+                    res = s.substring(left, right + 1);
+                    resLen = right - left + 1;
+                }
+                left--;
+                right++;
+            }
+
+        }
+
+        return res;
+
+    }
 
 }
